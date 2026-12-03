@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050d0c">
+    <meta name="description" content="Организация безопасного подключения к Internet: угрозы на границе, этапы соединения, настройка роутера и Wi-Fi, Firewall и NAT, DNS/DoH/DoT и TLS, защита устройств, оценка риска и проверка знаний.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🌐%3C/text%3E%3C/svg%3E">
+    <title>Организация безопасного подключения к Internet</title>
+</head>
+<body>
+    <noscript><p style="color:#fff;padding:2rem">Для просмотра презентации включите JavaScript.</p></noscript>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- 01. ТИТУЛЬНЫЙ -->
+            <section id="title" class="slide-hero">
+                <div class="hero-glow"></div>
+                <div class="eyebrow-pill">INTERNET CONNECTION SECURITY · ZERO TRUST</div>
+                <h1>
+                    Организация безопасного<br>
+                    <span class="text-gradient">подключения к Internet</span>
+                </h1>
+                <p class="hero-desc">
+                    Как защитить канал связи, пограничный шлюз, беспроводной доступ,
+                    DNS-запросы, шифрование трафика и конечные устройства при выходе в сеть
+                </p>
+                <div class="chip-row">
+                    <span class="chip">ROUTER &amp; WI-FI</span>
+                    <span class="chip">FIREWALL &amp; NAT</span>
+                    <span class="chip">DNS / DOH / TLS</span>
+                    <span class="chip">HOST &amp; ACCOUNT HYGIENE</span>
+                </div>
+                <p class="hint">← → листай · M звук · T таймер · O обзор слайдов</p>
+                <aside class="notes">
+                    Приветствие. Тема: «Организация безопасного подключения к Internet» — практический разбор защиты точки входа во внешнюю сеть.
+                </aside>
+            </section>
+
+            <!-- 02. ПЛАН -->
+            <section id="agenda">
+                <div class="slide-header">
+                    <span class="section-num">СОДЕРЖАНИЕ</span>
+                    <h2>Маршрут разбора</h2>
+                    <p class="lead">Нажми на любой раздел, чтобы перейти к нужной теме.</p>
+                </div>
+                <div class="agenda">
+                    <a class="agenda-item" href="#/intro"><span class="sum-idx">01</span><span>ВВЕДЕНИЕ</span></a>
+                    <a class="agenda-item" href="#/threats"><span class="sum-idx">02</span><span>УГРОЗЫ НА ГРАНИЦЕ</span></a>
+                    <a class="agenda-item" href="#/stages"><span class="sum-idx">03</span><span>ЭТАПЫ СОЕДИНЕНИЯ</span></a>
+                    <a class="agenda-item" href="#/router"><span class="sum-idx">04</span><span>РОУТЕР И ШЛЮЗ</span></a>
+                    <a class="agenda-item" href="#/wifi-sec"><span class="sum-idx">05</span><span>WI-FI И СЕГМЕНТЫ</span></a>
+                    <a class="agenda-item" href="#/firewall"><span class="sum-idx">06</span><span>FIREWALL И NAT</span></a>
+                    <a class="agenda-item" href="#/dns-tls"><span class="sum-idx">07</span><span>DNS И ШИФРОВАНИЕ</span></a>
+                    <a class="agenda-item" href="#/hosts"><span class="sum-idx">08</span><span>УСТРОЙСТВА И АККАУНТЫ</span></a>
+                    <a class="agenda-item" href="#/scenarios"><span class="sum-idx">09</span><span>ПРАКТИЧЕСКИЕ КЕЙСЫ</span></a>
+                    <a class="agenda-item" href="#/calc"><span class="sum-idx">10</span><span>ОЦЕНКА РИСКА</span></a>
+                    <a class="agenda-item" href="#/mistakes"><span class="sum-idx">11</span><span>ОШИБКИ И МИФЫ</span></a>
+                    <a class="agenda-item" href="#/checklist"><span class="sum-idx">12</span><span>ЧЕК-ЛИСТ ЗАПУСКА</span></a>
+                    <a class="agenda-item" href="#/quiz"><span class="sum-idx">13</span><span>ПРОВЕРКА ЗНАНИЙ</span></a>
+                    <a class="agenda-item" href="#/sources"><span class="sum-idx">14</span><span>СТАНДАРТЫ</span></a>
+                </div>
+                <aside class="notes">
+                    Оглавление презентации. Все пункты ведут на соответствующие слайды.
+                </aside>
+            </section>
+
+            <!-- 03. ВВЕДЕНИЕ -->
+            <section id="intro">
+                <div class="slide-header">
+                    <span class="section-num">01 / ВВЕДЕНИЕ</span>
+                    <h2>Почему подключение к Internet требует защиты</h2>
+                    <p class="lead">Выход во внешнюю сеть связывает локальное устройство или сеть с миллиардами удалённых хостов и ненадёжных сред.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card fragment">
+                        <div class="card-top">
+                            <span class="card-badge">01</span>
+                            <span class="card-code">PERIMETER</span>
+                        </div>
+                        <h3>Граница доверия</h3>
+                        <p>Внешняя сеть не контролируется вами: любой входящий и исходящий поток потенциально несёт риск.</p>
+                    </article>
+                    <article class="glass-card fragment">
+                        <div class="card-top">
+                            <span class="card-badge">02</span>
+                            <span class="card-code">EXPOSURE</span>
+                        </div>
+                        <h3>Поверхность атаки</h3>
+                        <p>Открытые порты, устаревшие прошивки, слабые пароли и незащищённые запросы делают узел заметной целью.</p>
+                    </article>
+                    <article class="glass-card fragment">
+                        <div class="card-top">
+                            <span class="card-badge">03</span>
+                            <span class="card-code">RESILIENCE</span>
+                        </div>
+                        <h3>Устойчивость работы</h3>
+                        <p>Грамотная настройка сохраняет стабильность канала, конфиденциальность и контроль над трафиком.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Подключение к Internet — это не просто получение IP-адреса, а открытие канала во внешнюю среду с разными уровнями доверия.
+                </aside>
+            </section>
+
+            <!-- 04. УГРОЗЫ НА ГРАНИЦЕ -->
+            <section id="threats">
+                <div class="slide-header">
+                    <span class="section-num">02 / УГРОЗЫ НА ГРАНИЦЕ</span>
+                    <h2>Ключевые риски при выходе в Internet</h2>
+                    <p class="lead">Угрозы затрагивают сетевой уровень, транспорт данных, имена доменов и сами конечные устройства.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-emerald fragment">
+                        <div class="cia-letter">IN</div>
+                        <h3>Внешнее зондирование и атаки</h3>
+                        <div class="ru-sub">Сканирование портов, эксплуатация уязвимостей</div>
+                        <p>Автоматизированный поиск открытых сервисов и панелей управления на внешнем интерфейсе или в сети.</p>
+                        <div class="attack-pill">Риск: несанкционированный доступ</div>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <div class="cia-letter">MITM</div>
+                        <h3>Перехват и подмена данных</h3>
+                        <div class="ru-sub">Небезопасные соединения, поддельные точки доступа</div>
+                        <p>Чтение или модификация трафика при отсутствии шифрования, проверке сертификатов или при подмене сети.</p>
+                        <div class="attack-pill">Риск: компрометация учётных данных</div>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <div class="cia-letter">WEB</div>
+                        <h3>Фишинг и вредоносная загрузка</h3>
+                        <div class="ru-sub">Опасные домены, трояны, C2-соединения</div>
+                        <p>Переход на поддельные страницы, загрузка заражённых файлов и скрытый обмен с командными серверами.</p>
+                        <div class="attack-pill">Риск: заражение хоста и утечка данных</div>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    Надёжная защита строится не на одном инструменте, а на <strong>согласованной проверке на каждом участке пути</strong>.
+                </div>
+                <aside class="notes">
+                    Основные угрозы при подключении к Internet: внешнее сканирование, перехват/подмена в канале и вредоносный веб-контент.
+                </aside>
+            </section>
+
+            <!-- 05. ЭТАПЫ СОЕДИНЕНИЯ -->
+            <section id="stages">
+                <div class="slide-header">
+                    <span class="section-num">03 / ЭТАПЫ СОЕДИНЕНИЯ</span>
+                    <h2>Как проходит защищённый выход в сеть</h2>
+                    <p class="lead">От физического канала провайдера до защищённой сессии приложения в браузере или программе.</p>
+                </div>
+                <div class="flow">
+                    <div class="flow-node fragment">
+                        <span class="mono-tag">01 · КАНАЛ</span>
+                        <h3>Линия и шлюз</h3>
+                        <p>Оптика/кабель/модем, защищённый роутер и актуальная прошивка.</p>
+                    </div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment">
+                        <span class="mono-tag">02 · СЕГМЕНТ</span>
+                        <h3>Локальный контур</h3>
+                        <p>Надёжный Wi-Fi, изоляция устройств и разделение ролей.</p>
+                    </div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment">
+                        <span class="mono-tag">03 · ФИЛЬТР</span>
+                        <h3>Firewall и NAT</h3>
+                        <p>Закрытые лишние порты, контроль соединений и трансляция адресов.</p>
+                    </div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment">
+                        <span class="mono-tag">04 · ИМЕНА</span>
+                        <h3>Безопасный DNS</h3>
+                        <p>Защита разрешения имён и блокировка вредоносных доменов.</p>
+                    </div>
+                    <span class="flow-arrow" aria-hidden="true">›</span>
+                    <div class="flow-node fragment">
+                        <span class="mono-tag">05 · КАНАЛ СВЯЗИ</span>
+                        <h3>TLS и хост</h3>
+                        <p>Шифрование HTTPS/TLS, обновлённая ОС и 2FA на аккаунтах.</p>
+                    </div>
+                </div>
+                <div class="bottom-banner fragment">
+                    Слабое звено на любом из <strong>5 этапов</strong> способно свести на нет защиту остальных уровней.
+                </div>
+                <aside class="notes">
+                    Пройдите по цепочке от физического подключения и роутера до DNS, TLS и безопасности самого устройства.
+                </aside>
+            </section>
+
+            <!-- 06. РОУТЕР И ШЛЮЗ -->
+            <section id="router">
+                <div class="slide-header">
+                    <span class="section-num">04 / РОУТЕР И ШЛЮЗ</span>
+                    <h2>Базовая защита роутера и шлюза</h2>
+                    <p class="lead">Пограничное устройство первым встречает внешний трафик и управляет локальной сетью.</p>
+                </div>
+                <div class="grid-2">
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">01 · ДОСТУП И УПРАВЛЕНИЕ</span>
+                        <h3>Жёсткий контроль администрирования</h3>
+                        <ul class="clean-list">
+                            <li><strong>Смена учётных данных:</strong> замените заводской логин/пароль на сложный и уникальный.</li>
+                            <li><strong>Отключение внешнего управления:</strong> закройте доступ к админке со стороны WAN/Internet.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">02 · ПРОШИВКА И СЕРВИСЫ</span>
+                        <h3>Устранение лишних функций</h3>
+                        <ul class="clean-list">
+                            <li><strong>Обновления ПО:</strong> регулярно ставьте обновления прошивки для закрытия уязвимостей.</li>
+                            <li><strong>Лишние службы:</strong> отключайте WPS, UPnP (если не нужен) и устаревшие протоколы.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">03 · СЕТЕВЫЕ СЛУЖБЫ</span>
+                        <h3>Аккуратная адресация и DHCP</h3>
+                        <ul class="clean-list">
+                            <li><strong>Контроль пула адресов:</strong> прозрачная выдача IP-адресов и резервирование при необходимости.</li>
+                            <li><strong>Проброс портов:</strong> открывайте порты наружу только осознанно и для конкретных задач.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">04 · ВОССТАНОВЛЕНИЕ</span>
+                        <h3>Резервная копия конфигурации</h3>
+                        <ul class="clean-list">
+                            <li><strong>Бэкап настроек:</strong> сохраняйте рабочую конфигурацию на случай сбоя или сброса.</li>
+                            <li><strong>Контроль изменений:</strong> проверяйте правила переадресации и DNS после обновлений.</li>
+                        </ul>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Роутер с паролем по умолчанию или открытым удалённым управлением — частая точка входа.
+                </aside>
+            </section>
+
+            <!-- 07. WI-FI И СЕГМЕНТЫ -->
+            <section id="wifi-sec">
+                <div class="slide-header">
+                    <span class="section-num">05 / WI-FI И СЕГМЕНТЫ</span>
+                    <h2>Безопасный Wi-Fi и разделение сетей</h2>
+                    <p class="lead">Радиоэфир доступен всем в радиусе действия, поэтому шифрование и изоляция критичны.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">WPA2 / WPA3</span>
+                        <h3>Надёжное шифрование Wi-Fi</h3>
+                        <p>Используйте WPA3 (или WPA2-AES) с надёжным паролем; избегайте устаревших WEP и TKIP и открытых сетей.</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">GUEST NETWORK</span>
+                        <h3>Отдельная гостевая сеть</h3>
+                        <p>Выносите гостей в изолированный сегмент с выходом только в Internet и без доступа к локальным ресурсам.</p>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">IOT &amp; ISOLATION</span>
+                        <h3>Изоляция устройств и IoT</h3>
+                        <p>Умные устройства, камеры и приставки держите отдельно от рабочих компьютеров и включайте изоляцию клиентов.</p>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    В публичных и незнакомых точках Wi-Fi не передавайте критичные данные без <strong>HTTPS и проверенного канала защиты</strong>.
+                </div>
+                <aside class="notes">
+                    Разделение основной сети, гостевого Wi-Fi и IoT снижает ущерб при компрометации одного из устройств.
+                </aside>
+            </section>
+
+            <!-- 08. FIREWALL И NAT -->
+            <section id="firewall">
+                <div class="slide-header">
+                    <span class="section-num">06 / FIREWALL И NAT</span>
+                    <h2>Межсетевой экран и работа NAT</h2>
+                    <p class="lead">Фильтрация трафика и трансляция адресов формируют защитный рубеж между сетью и Internet.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">DEFAULT DENY</span>
+                        <h3>Запрет лишних входящих</h3>
+                        <p>Входящие подключения из Internet к внутренним хостам по умолчанию закрыты, если явно не разрешены.</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">STATEFUL INSPECTION</span>
+                        <h3>Контроль состояния сессий</h3>
+                        <p>Экран отслеживает активные соединения и пропускает ответный трафик только в рамках установленной сессии.</p>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">NAT / PAT</span>
+                        <h3>Трансляция сетевых адресов</h3>
+                        <p>Скрывает внутреннюю топологию за внешним адресом, но сам по себе не заменяет полноценный firewall.</p>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    Миф: «NAT сам по себе защищает от всего». На деле нужен <strong>контроль правил, портов и исходящего трафика</strong>.
+                </div>
+                <aside class="notes">
+                    NAT транслирует адреса, а межсетевой экран задаёт правила фильтрации и следит за состоянием соединений.
+                </aside>
+            </section>
+
+            <!-- 09. DNS И ШИФРОВАНИЕ -->
+            <section id="dns-tls">
+                <div class="slide-header">
+                    <span class="section-num">07 / DNS И ШИФРОВАНИЕ</span>
+                    <h2>Безопасный DNS и защита трафика</h2>
+                    <p class="lead">Прежде чем открыть сайт, устройство обращается к DNS и устанавливает защищённое соединение.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">DOH / DOT</span>
+                        <h3>Шифрование DNS-запросов</h3>
+                        <p>DNS over HTTPS (DoH) и DNS over TLS (DoT) защищают запросы к резолверу от перехвата и подмены в пути.</p>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">DNS FILTERING</span>
+                        <h3>Блокировка опасных доменов</h3>
+                        <p>Фильтрация на уровне DNS отсекает известные фишинговые, вредоносные и рекламные/трекинговые домены.</p>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">HTTPS / TLS</span>
+                        <h3>Проверка защищённых сессий</h3>
+                        <p>Современный TLS шифрует содержимое трафика и проверяет подлинность сервера по сертификату.</p>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    Никогда не игнорируйте <strong>предупреждения браузера о недействительном сертификате</strong> при входе в важные сервисы.
+                </div>
+                <aside class="notes">
+                    Сочетание защищённого DNS (DoH/DoT), фильтрации доменов и TLS повышает приватность и снижает риск фишинга.
+                </aside>
+            </section>
+
+            <!-- 10. УСТРОЙСТВА И АККАУНТЫ -->
+            <section id="hosts">
+                <div class="slide-header">
+                    <span class="section-num">08 / УСТРОЙСТВА И АККАУНТЫ</span>
+                    <h2>Защита хостов и учётных записей</h2>
+                    <p class="lead">Даже защищённый шлюз не спасёт, если уязвима сама система, браузер или аккаунт пользователя.</p>
+                </div>
+                <div class="grid-2">
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">01 · СИСТЕМА И ПО</span>
+                        <h3>Обновления и минимализм</h3>
+                        <p>Своевременно обновляйте ОС, браузер и приложения, удаляйте лишний софт и скачивайте программы только из надёжных источников.</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">02 · ЗАЩИТА ХОСТА</span>
+                        <h3>Антивирус и локальный экран</h3>
+                        <p>Держите активными средства защиты от вредоносного ПО и встроенный сетевой экран на самом устройстве.</p>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">03 · АУТЕНТИФИКАЦИЯ</span>
+                        <h3>Надёжные пароли и 2FA</h3>
+                        <p>Используйте уникальные пароли (желательно через менеджер паролей) и включайте двухфакторную аутентификацию.</p>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">04 · ПРАВА ДОСТУПА</span>
+                        <h3>Работа без лишних привилегий</h3>
+                        <p>Для повседневной работы в сети используйте обычную учётную запись, а права администратора запрашивайте только при необходимости.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Обновления, 2FA и работа без лишних прав — базовый фундамент защиты конечного узла в Internet.
+                </aside>
+            </section>
+
+            <!-- 11. ПРАКТИЧЕСКИЕ КЕЙСЫ -->
+            <section id="scenarios">
+                <div class="slide-header">
+                    <span class="section-num">09 / ПРАКТИЧЕСКИЕ КЕЙСЫ</span>
+                    <h2>Типовые сценарии из практики</h2>
+                    <p class="lead">Как базовые меры меняют исход событий при подключении к Internet.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">КЕЙС · ФИШИНГОВАЯ ССЫЛКА</span>
+                        <h3>Опасный домен</h3>
+                        <p>При переходе по ссылке DNS-фильтрация и защита браузера могут заблокировать <strong class="count">1</strong> опасный ресурс до ввода пароля.</p>
+                        <div class="attack-pill">Мера: DNS-фильтр + 2FA</div>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">КЕЙС · ГОСТЬ И IOT</span>
+                        <h3>Изоляция сегментов</h3>
+                        <p>Разделение на <strong class="count">3</strong> контура (основной, гостевой, IoT) не даёт скомпрометированному гаджету дотянуться до ПК.</p>
+                        <div class="attack-pill">Мера: сегментация + изоляция</div>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">КЕЙС · УЯЗВИМОСТЬ РОУТЕРА</span>
+                        <h3>Обновление прошивки</h3>
+                        <p>Установка <strong class="count">1</strong> свежего обновления закрывает известные уязвимости шлюза до того, как их начнут эксплуатировать.</p>
+                        <div class="attack-pill">Мера: обновления + закрытый WAN</div>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Счётчики отражают наглядные примеры из сценариев, а не статистические замеры.
+                </aside>
+            </section>
+
+            <!-- 12. КАЛЬКУЛЯТОР РИСКА -->
+            <section id="calc">
+                <div class="slide-header">
+                    <span class="section-num">10 / ОЦЕНКА РИСКА</span>
+                    <h2>Калькулятор риска подключения</h2>
+                    <p class="lead">Индекс риска = открытость среды и каналов × критичность данных и систем.</p>
+                </div>
+                <div class="calc" data-prevent-swipe>
+                    <div class="glass-card calc-controls">
+                        <label>Открытость сети и число подключений: <b id="r-p-val">3</b> / 5
+                            <input type="range" id="r-p" min="1" max="5" value="3">
+                        </label>
+                        <label>Критичность данных и последствий: <b id="r-i-val">3</b> / 5
+                            <input type="range" id="r-i" min="1" max="5" value="3">
+                        </label>
+                        <div class="preset-row">
+                            <button type="button" class="preset" data-p="5" data-i="4">Публичный Wi-Fi и работа с аккаунтами</button>
+                            <button type="button" class="preset" data-p="3" data-i="5">Домашний роутер с важными данными</button>
+                            <button type="button" class="preset" data-p="2" data-i="1">Простой учебный стенд</button>
+                        </div>
+                    </div>
+                    <div class="glass-card calc-result lvl-mid">
+                        <div class="risk-score" id="r-score">9</div>
+                        <div class="risk-level" id="r-level">Средний</div>
+                        <div class="risk-meter"><i id="r-meter"></i></div>
+                        <p id="r-strat"></p>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Интерактивный калькулятор помогает быстро прикинуть уровень риска для конкретного сценария подключения.
+                </aside>
+            </section>
+
+            <!-- 13. ОШИБКИ И МИФЫ -->
+            <section id="mistakes">
+                <div class="slide-header">
+                    <span class="section-num">11 / ОШИБКИ И МИФЫ</span>
+                    <h2>Частые ошибки при организации выхода в сеть</h2>
+                </div>
+                <div class="grid-4">
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">01 · ДОСТУП</span>
+                        <h3>Пароль по умолчанию</h3>
+                        <p>Оставленные заводские пароли на роутере или Wi-Fi — лёгкая цель для атаки.</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">02 · ШИФРОВАНИЕ</span>
+                        <h3>Устаревший Wi-Fi</h3>
+                        <p>Использование слабых алгоритмов шифрования или открытых точек без защиты трафика.</p>
+                    </article>
+                    <article class="glass-card accent-emerald fragment">
+                        <span class="mono-tag">03 · ПОРТЫ</span>
+                        <h3>Лишний проброс портов</h3>
+                        <p>Открытые наружу порты и сервисы без строгой необходимости и контроля.</p>
+                    </article>
+                    <article class="glass-card accent-amber fragment">
+                        <span class="mono-tag">04 · ОБНОВЛЕНИЯ</span>
+                        <h3>Игнорирование патчей</h3>
+                        <p>Затянутые обновления ОС, браузера и роутера оставляют известные дыры открытыми.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Устранение этих четырёх ошибок закрывает львиную долю типовых проблем при подключении к Internet.
+                </aside>
+            </section>
+
+            <!-- 14. ЧЕК-ЛИСТ ЗАПУСКА -->
+            <section id="checklist">
+                <div class="slide-header">
+                    <span class="section-num">12 / ЧЕК-ЛИСТ ЗАПУСКА</span>
+                    <h2>Порядок безопасного подключения</h2>
+                </div>
+                <div class="summary-stack">
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">01</span>
+                        <div>
+                            <strong>Подготовьте шлюз:</strong> обновите прошивку, смените пароли, закройте внешнее управление и лишние службы.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">02</span>
+                        <div>
+                            <strong>Настройте Wi-Fi и сегменты:</strong> включите надёжное шифрование, отделите гостей и IoT-устройства.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">03</span>
+                        <div>
+                            <strong>Проверьте фильтрацию и DNS:</strong> держите активным firewall, используйте защищённый DNS и HTTPS/TLS.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">04</span>
+                        <div>
+                            <strong>Укрепите устройства и аккаунты:</strong> поставьте обновления, включите 2FA и соблюдайте цифровую гигиену.
+                        </div>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Краткий чек-лист, по которому удобно проверить новое или существующее подключение к Internet.
+                </aside>
+            </section>
+
+            <!-- 15. КВИЗ -->
+            <section id="quiz">
+                <div class="slide-header">
+                    <span class="section-num">13 / ПРОВЕРКА ЗНАНИЙ</span>
+                    <h2>Короткий квиз</h2>
+                </div>
+                <div class="glass-card quiz" id="quiz" data-prevent-swipe></div>
+                <aside class="notes">
+                    Интерактивная проверка знаний по теме безопасного подключения к Internet.
+                </aside>
+            </section>
+
+            <!-- 16. СТАНДАРТЫ -->
+            <section id="sources">
+                <div class="slide-header">
+                    <span class="section-num">14 / СТАНДАРТЫ</span>
+                    <h2>Базовые ориентиры и практики</h2>
+                </div>
+                <article class="glass-card single-card">
+                    <ul class="clean-list">
+                        <li><strong>NIST SP 800-41</strong> — принципы построения и настройки межсетевых экранов и политик фильтрации.</li>
+                        <li><strong>RFC 1918 &amp; RFC 3022</strong> — частная адресация IPv4 и механизмы трансляции сетевых адресов (NAPT/NAT).</li>
+                        <li><strong>RFC 7858 &amp; RFC 8484</strong> — шифрование DNS-запросов поверх TLS (DoT) и HTTPS (DoH).</li>
+                        <li><strong>IEEE 802.11 (WPA2 / WPA3)</strong> — стандарты безопасности и шифрования беспроводных сетей.</li>
+                        <li><strong>ISO/IEC 27001 / 27002</strong> — системный подход к управлению информационной безопасностью и контролем доступа.</li>
+                    </ul>
+                </article>
+                <aside class="notes">
+                    Справочные стандарты и спецификации по защите сетевого соединения, DNS, Wi-Fi и фильтрации.
+                </aside>
+            </section>
+
+            <!-- 17. ФИНАЛЬНЫЙ СЛАЙД -->
+            <section id="finish" class="slide-hero">
+                <div class="hero-glow"></div>
+                <div class="eyebrow-pill">SAFE INTERNET ACCESS</div>
+                <h1>
+                    Подключайся к сети<br>
+                    <span class="text-gradient">осознанно и безопасно</span>
+                </h1>
+                <p class="hero-desc">
+                    Защищённый шлюз, надёжный Wi-Fi, контроль трафика и внимательность к деталям — основа спокойной работы в Internet.
+                </p>
+                <div class="chip-row">
+                    <span class="chip">ВОПРОСЫ</span>
+                    <span class="chip">РАЗБОР СЛУЧАЕВ</span>
+                </div>
+                <aside class="notes">
+                    Завершение презентации. Время для вопросов и обсуждения.
+                </aside>
+            </section>
+
+        </div>
+    </div>
+
+    <script type="module" src="./js/logic.js"></script>
+</body>
+</html>
